@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GRIVOR Task</title>
+    <style>
+        /* 100% OFFLINE NATIVE STYLING */
+        :root { --bg: #FAFAFA; --card: #FFFFFF; --text: #111111; --gray: #888888; --light-gray: #E5E5E5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; background-color: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+        
+        /* Screen Navigation Logic */
+        .screen { display: none; padding: 20px; padding-bottom: 80px; max-width: 480px; margin: 0 auto; animation: fadeIn 0.2s ease-out; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Premium Header */
+        .header { text-align: center; margin: 10px 0 30px; }
+        .header h1 { font-size: 2.5rem; font-weight: 900; letter-spacing: -2px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .header h1 span { font-family: serif; font-size: 2.5rem; }
+        .header p { font-size: 0.65rem; font-weight: bold; letter-spacing: 0.4em; color: var(--gray); text-transform: uppercase; margin-top: 5px; }
+        .divider { height: 2px; width: 40px; background: #000; margin: 15px auto; }
+
+        /* App Cards */
+        .card { background: var(--card); padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.08); margin-bottom: 20px; border: 1px solid #f0f0f0; }
+
+        /* Date Search Engine */
+        .date-search-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 25px; }
+        .date-label { font-size: 0.65rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.2em; color: var(--gray); margin-bottom: 8px; }
+        .date-input { background: #000; color: #fff; border: none; padding: 12px 20px; border-radius: 12px; font-size: 0.9rem; font-weight: 800; letter-spacing: 1px; text-align: center; width: 100%; outline: none; -webkit-appearance: none; }
+        .date-input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.8; }
+
+        /* Daily Output Tracker */
+        .score-card { background: #000; color: #fff; text-align: center; }
+        .score-card h2 { font-size: 0.65rem; font-weight: bold; letter-spacing: 0.3em; color: #aaa; text-transform: uppercase; }
+        .score-card .score { font-size: 4rem; font-weight: 900; letter-spacing: -2px; margin-top: 5px; line-height: 1; }
+        .score-card .score span { font-size: 1.5rem; color: #888; font-weight: 600; letter-spacing: normal; }
+
+        /* Task Menu List */
+        .task-menu-item { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; background: var(--card); margin-bottom: 12px; border-radius: 16px; border: 1px solid var(--light-gray); cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+        .task-menu-item:active { transform: scale(0.98); border-color: #000; }
+        .task-menu-name { font-size: 0.95rem; font-weight: 800; width: 70%; line-height: 1.2; }
+        .task-menu-score { font-size: 1.1rem; font-weight: 900; background: #f5f5f5; padding: 6px 12px; border-radius: 8px; }
+        .task-menu-score span { font-size: 0.7rem; color: var(--gray); font-weight: 700; }
+
+        /* Offline Graph Canvas */
+        .controls { display: flex; gap: 10px; margin-bottom: 15px; }
+        select { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--light-gray); font-size: 0.65rem; font-weight: bold; text-transform: uppercase; outline: none; -webkit-appearance: none; background: #fff; }
+        select.dark { background: #000; color: #fff; border-color: #000; }
+        canvas { width: 100%; height: 200px; display: block; margin-top: 10px; }
+
+        /* TASK DETAIL PAGE STYLING */
+        .back-btn { background: transparent; border: none; font-size: 1rem; font-weight: 900; color: #000; padding: 10px 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .task-detail-max { display: inline-block; background: #000; color: #fff; font-size: 0.7rem; font-weight: bold; padding: 6px 12px; border-radius: 20px; letter-spacing: 1px; margin-bottom: 15px; }
+        .task-detail-title { font-size: 1.8rem; font-weight: 900; letter-spacing: -1px; line-height: 1.1; margin-bottom: 15px; }
+        .task-detail-logic { font-size: 0.85rem; color: #555; font-weight: 500; line-height: 1.6; border-left: 3px solid #000; padding-left: 12px; margin-bottom: 35px; }
+        
+        .task-input { width: 100%; border: none; border-bottom: 2px solid var(--light-gray); padding: 15px 0; font-size: 1rem; font-weight: 600; background: transparent; transition: 0.3s; margin-bottom: 40px; outline: none; }
+        .task-input:focus { border-bottom-color: #000; }
+
+        .slider-container { display: flex; align-items: center; gap: 20px; background: var(--card); padding: 30px 20px; border-radius: 24px; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.08); border: 1px solid var(--light-gray); }
+        .val-display { font-size: 2.5rem; font-weight: 900; width: 60px; text-align: right; }
+        
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]:focus { outline: none; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; background: var(--light-gray); border-radius: 3px; }
+        input[type=range]::-webkit-slider-thumb { height: 32px; width: 32px; border-radius: 50%; background: #000; -webkit-appearance: none; margin-top: -13px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 3px solid #fff; transition: transform 0.1s; }
+        input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
+
+        .save-btn { width: 100%; background: #000; color: #fff; border: none; padding: 22px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; border-radius: 16px; margin-top: 30px; box-shadow: 0 8px 20px rgba(0,0,0,0.25); cursor: pointer; transition: 0.1s; }
+        .save-btn:active { transform: translateY(4px); box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+    <div id="screen-dashboard" class="screen active">
+        <div class="header">
+            <h1><span>π</span> GRIVOR</h1>
+            <p>Command Center</p>
+            <div class="divider"></div>
+        </div>
+
+        <div class="date-search-container">
+            <div class="date-label">Viewing Log For Date</div>
+            <input type="date" id="dateSearch" class="date-input" onchange="changeDate()">
+        </div>
+
+        <div class="card score-card">
+            <h2>Total Logged Score</h2>
+            <div class="score"><span id="dashTotal">0</span><span>/100</span></div>
+        </div>
+
+        <div id="taskMenuContainer" style="margin-bottom: 30px;"></div>
+
+        <div class="card">
+            <h3 style="font-size: 0.7rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 15px;">Data Visualization</h3>
+            <div class="controls">
+                <select id="chartSelector" onchange="renderChart()">
+                    <option value="total">Total Score</option>
+                    <option value="1">1. Surgical Strike</option>
+                    <option value="2">2. Cave Mode</option>
+                    <option value="3">3. Finisher Mode</option>
+                    <option value="4">4. Fast Reading</option>
+                    <option value="5">5. 100 Hr Grids</option>
+                    <option value="6">6. Night Tracker</option>
+                    <option value="7">7. Clean Fuel</option>
+                    <option value="8">8. Pre-Thirst</option>
+                    <option value="9">9. Circadian</option>
+                    <option value="10">10. Temp Trap</option>
+                </select>
+                <select id="timeRange" class="dark" onchange="renderChart()">
+                    <option value="all">Since Start</option>
+                    <option value="7">Last 7 Days</option>
+                    <option value="30">Last 30 Days</option>
+                </select>
+            </div>
+            <canvas id="scoreChart"></canvas>
+        </div>
+    </div>
+
+    <div id="screen-task" class="screen">
+        <button class="back-btn" onclick="closeTask()">← RETURN</button>
+        
+        <div class="task-detail-max" id="detailMax">MAX: 20</div>
+        <div class="task-detail-title" id="detailTitle">Task Name</div>
+        <div class="task-detail-logic" id="detailLogic">Task Logic</div>
+        
+        <input type="text" id="detailNote" class="task-input" placeholder="Enter session details...">
+        
+        <div class="slider-container">
+            <input type="range" id="detailSlider" min="0" max="20" value="0" oninput="document.getElementById('detailVal').innerText = this.value">
+            <div class="val-display" id="detailVal">0</div>
+        </div>
+
+        <button class="save-btn" onclick="saveAndReturn()">LOCK IN PROTOCOL</button>
+    </div>
+
+    <script>
+        const tasks = [
+            { id: 1, name: "Early Surgical Strike", max: 20, logic: "सुबह उठते ही अपनी सबसे मुश्किल पढ़ाई या काम को खत्म करो", ph: "e.g., NDA Mathematics, Physics..." },
+            { id: 2, name: "Cave Mode", max: 15, logic: "पूरे 90 मिनट का एक unbroken focus block बनाओ", ph: "e.g., Deep focus study, mock test..." },
+            { id: 3, name: "Finisher Mode", max: 10, logic: "दिन के आखिरी घंटे में बचे काम खत्म करो", ph: "e.g., Revision, organizing notes..." },
+            { id: 4, name: "10 Pages Fast Reading", max: 10, logic: "Reading का compound interest जिदगी भर मिलता है", ph: "e.g., Dostoevsky, Camus, Tolstoy..." },
+            { id: 5, name: "100 Hour Grids", max: 10, logic: "रोज़ 30 min micro-skill को दो", ph: "e.g., Shadowboxing, head movement drills..." },
+            { id: 6, name: "Mental Night Tracker", max: 5, logic: "सोने से पहले सिर्फ 5 मिनट डायरी में लिखना कि आज का दिन कैसा गया", ph: "e.g., Logged weight (target 63-67kg)..." },
+            { id: 7, name: "The Clean Fuel Principle", max: 10, logic: "गर्मी में spicy, heavy food avoid करो और easily digestible meals लो", ph: "e.g., Clean diet, creatine intake..." },
+            { id: 8, name: "The 'Pre-Thirst' Protocol", max: 5, logic: "पानी की bottle सामने रखो", ph: "e.g., Drank 3.5 - 4 Liters today..." },
+            { id: 9, name: "The Circadian Anchor", max: 10, logic: "रात को एक fix समय पर सोना और सुबह एक fix समय पर जागना", ph: "e.g., Fixed sleep schedule..." },
+            { id: 10, name: "The Temperature Trap", max: 5, logic: "आलस से बचने के लिए काम के समय सीधे cooler की ठंडी हवा में मत बैठो", ph: "e.g., Maintained ambient temp..." }
+        ];
+
+        let trackingData = JSON.parse(localStorage.getItem('grivor_spa_data')) || {};
+        let activeDate = "";
+        let activeTaskId = null;
+
+        // Ensure date matches local timezone perfectly
+        function getLocalToday() {
+            const d = new Date();
+            d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+            return d.toISOString().split('T')[0];
+        }
+
+        // Initialize App
+        function initApp() {
+            activeDate = getLocalToday();
+            document.getElementById('dateSearch').value = activeDate;
+            ensureDateExists(activeDate);
+            renderDashboard();
+            renderChart();
+        }
+
+        function ensureDateExists(dateStr) {
+            if (!trackingData[dateStr]) {
+                let emptyTasks = {};
+                tasks.forEach(t => emptyTasks[t.id] = { score: 0, note: "" });
+                trackingData[dateStr] = { total: 0, tasks: emptyTasks };
+            }
+        }
+
+        // Change Date from Search Input
+        function changeDate() {
+            const pickedDate = document.getElementById('dateSearch').value;
+            if (pickedDate) {
+                activeDate = pickedDate;
+                ensureDateExists(activeDate);
+                renderDashboard();
+            }
+        }
+
+        // Render the Dashboard Menu
+        function renderDashboard() {
+            const container = document.getElementById('taskMenuContainer');
+            const dayData = trackingData[activeDate];
+            
+            // Calculate Total
+            let dailyTotal = 0;
+            
+            container.innerHTML = tasks.map(task => {
+                const taskData = dayData.tasks[task.id] || {score: 0, note: ""};
+                dailyTotal += parseInt(taskData.score);
+                
+                return `
+                    <div class="task-menu-item" onclick="openTask(${task.id})">
+                        <div class="task-menu-name">${task.id}. ${task.name}</div>
+                        <div class="task-menu-score">${taskData.score} <span>/ ${task.max}</span></div>
+                    </div>
+                `;
+            }).join('');
+            
+            dayData.total = dailyTotal;
+            document.getElementById('dashTotal').innerText = dailyTotal;
+            
+            // Background sync save
+            localStorage.setItem('grivor_spa_data', JSON.stringify(trackingData));
+            renderChart();
+        }
+
+        // Switch to Task Detail Screen
+        function openTask(id) {
+            activeTaskId = id;
+            const task = tasks.find(t => t.id === id);
+            const taskData = trackingData[activeDate].tasks[id] || {score: 0, note: ""};
+
+            document.getElementById('detailMax').innerText = `MAX POINTS: ${task.max}`;
+            document.getElementById('detailTitle').innerText = task.name;
+            document.getElementById('detailLogic').innerText = task.logic;
+            
+            const noteInput = document.getElementById('detailNote');
+            noteInput.value = taskData.note;
+            noteInput.placeholder = task.ph;
+            
+            const slider = document.getElementById('detailSlider');
+            slider.max = task.max;
+            slider.value = taskData.score;
+            document.getElementById('detailVal').innerText = taskData.score;
+
+            document.getElementById('screen-dashboard').classList.remove('active');
+            window.scrollTo(0, 0);
+            document.getElementById('screen-task').classList.add('active');
+        }
+
+        // Save data and return to Dashboard
+        function saveAndReturn() {
+            if (activeTaskId) {
+                const score = parseInt(document.getElementById('detailSlider').value);
+                const note = document.getElementById('detailNote').value;
+                
+                trackingData[activeDate].tasks[activeTaskId] = { score: score, note: note };
+                localStorage.setItem('grivor_spa_data', JSON.stringify(trackingData));
+            }
+            closeTask();
+        }
+
+        // Just return to Dashboard without pressing Lock In (Optional)
+        function closeTask() {
+            document.getElementById('screen-task').classList.remove('active');
+            renderDashboard();
+            window.scrollTo(0, 0);
+            document.getElementById('screen-dashboard').classList.add('active');
+        }
+
+        // CUSTOM NATIVE GRAPH DRAWING 
+        function renderChart() {
+            const canvas = document.getElementById('scoreChart');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const selectorVal = document.getElementById('chartSelector').value;
+            const timeVal = document.getElementById('timeRange').value;
+            
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width - 40; 
+            canvas.height = 200;
+
+            let allDates = Object.keys(trackingData).sort();
+            if (timeVal !== "all") {
+                const cutoff = new Date();
+                cutoff.setDate(cutoff.getDate() - parseInt(timeVal));
+                allDates = allDates.filter(d => d >= cutoff.toISOString().split('T')[0]);
+            }
+
+            let maxScale = 100;
+            let dataPoints = allDates.map(date => {
+                if (selectorVal === "total") return trackingData[date].total || 0;
+                const taskId = parseInt(selectorVal);
+                maxScale = tasks.find(t => t.id === taskId).max;
+                return trackingData[date].tasks[taskId] ? trackingData[date].tasks[taskId].score : 0;
+            });
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const padY = 20; const padX = 10;
+            const w = canvas.width - (padX * 2);
+            const h = canvas.height - (padY * 2);
+
+            // Draw Background Grid
+            ctx.strokeStyle = '#F3F4F6';
+            ctx.lineWidth = 1;
+            for(let i=0; i<=4; i++) {
+                const y = padY + (h / 4) * i;
+                ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(padX + w, y); ctx.stroke();
+            }
+
+            if(dataPoints.length === 0) return;
+
+            // Coordinates
+            const step = dataPoints.length > 1 ? w / (dataPoints.length - 1) : w;
+            const coords = dataPoints.map((val, i) => ({
+                x: padX + (i * step),
+                y: padY + h - ((val / maxScale) * h)
+            }));
+
+            // Draw Line
+            ctx.beginPath();
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            coords.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.stroke();
+
+            // Draw Points
+            ctx.fillStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            coords.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+        }
+
+        // Start the engine
+        window.onload = initApp;
+    </script>
+</body>
+</html>
